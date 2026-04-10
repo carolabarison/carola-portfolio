@@ -1,0 +1,23 @@
+services:
+  # ── Local development with hot-reload ────────────────────────────────────
+  dev:
+    build:
+      context: .
+      target: dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules        # keep container node_modules isolated
+    environment:
+      - NODE_ENV=development
+
+  # ── Production preview (nginx) ───────────────────────────────────────────
+  preview:
+    build:
+      context: .
+      target: prod
+    ports:
+      - "8080:80"
+    profiles:
+      - preview

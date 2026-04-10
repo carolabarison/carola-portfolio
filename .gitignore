@@ -1,0 +1,13 @@
+node_modules/
+.svelte-kit/
+build/
+dist/
+.env
+.env.*
+!.env.example
+*.local
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+raw/*
+!raw/.gitkeep
