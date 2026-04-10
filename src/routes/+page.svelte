@@ -1,12 +1,12 @@
 <script>
   import { browser } from '$app/environment';
-  import { PUBLIC_SHOW_PORTFOLIO_IMAGE_NUMBERS } from '$env/static/public';
+  import { env } from '$env/dynamic/public';
   import { lang } from '$lib/lang.js';
 
   let { data } = $props();
 
   const showPortfolioImageNumbers = ['1', 'true', 'yes', 'on'].includes(
-    String(PUBLIC_SHOW_PORTFOLIO_IMAGE_NUMBERS ?? '').toLowerCase()
+    String(env.PUBLIC_SHOW_PORTFOLIO_IMAGE_NUMBERS ?? '').toLowerCase()
   );
 
   let currentLang = $state('en');

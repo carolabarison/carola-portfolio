@@ -30,6 +30,7 @@ jobs:
       - run: npm run build
         env:
           NODE_ENV: production
+          PUBLIC_SHOW_PORTFOLIO_IMAGE_NUMBERS: "false"
 
       - uses: actions/upload-pages-artifact@v3
         with:
