@@ -107,11 +107,15 @@ Portfolio images are resized to a max width of **1200 px**, about images to **80
 
 ## Deploying to GitHub Pages
 
-1. Push this repository to GitHub.
-2. Go to **Settings → Pages** and set the source to **GitHub Actions**.
-3. Every push to `main` will build and deploy automatically.
+1. Create or rename the GitHub repository to `carolabarison.github.io` (required for root-domain user site).
+2. Push this code to that repository.
+3. Go to **Settings → Pages** and set the source to **GitHub Actions**.
+4. Every push to `main` will build and deploy automatically.
 
-Live URL: `https://<username>.github.io/carola-pf/`
+Live URL (user site): `https://carolabarison.github.io/`
+
+If you deploy from any other repository name, GitHub Pages serves it as a project site at:
+`https://carolabarison.github.io/<repo-name>/`
 
 ---
 
