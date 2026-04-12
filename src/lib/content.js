@@ -33,6 +33,12 @@ const portfolioImages = import.meta.glob('/src/content/portfolio/*.{jpg,jpeg,png
   eager: true
 });
 
+const portfolioThumbnails = import.meta.glob('/src/content/portfolio/.thumbs/*.webp', {
+  query: '?url',
+  import: 'default',
+  eager: true
+});
+
 const portfolioMd = import.meta.glob('/src/content/portfolio/*.md', {
   query: '?raw',
   import: 'default',
@@ -41,18 +47,33 @@ const portfolioMd = import.meta.glob('/src/content/portfolio/*.md', {
 
 /**
  * Returns portfolio items sorted by slug.
- * Each item: { slug, image, en, es }
+ * Each item: { slug, image, thumbnail, en, es }
  * Each lang entry: { title, year, medium, html }
- * @returns {Array<{slug:string, image:string|null, en:object|null, es:object|null}>}
+ * @returns {Array<{slug:string, image:string|null, thumbnail:string|null, en:object|null, es:object|null}>}
  */
 export function getPortfolioItems() {
-  /** @type {Record<string, {slug:string, image:string|null, en:object|null, es:object|null}>} */
+  /** @type {Record<string, {slug:string, image:string|null, thumbnail:string|null, en:object|null, es:object|null}>} */
   const items = {};
 
   for (const [path, url] of Object.entries(portfolioImages)) {
     const filename = path.split('/').pop() ?? '';
     const slug = filename.replace(/\.[^.]+$/, '');
-    items[slug] = { slug, image: /** @type {string} */ (url), en: null, es: null };
+    items[slug] = {
+      slug,
+      image: /** @type {string} */ (url),
+      thumbnail: null,
+      en: null,
+      es: null
+    };
+  }
+
+  for (const [path, url] of Object.entries(portfolioThumbnails)) {
+    const filename = path.split('/').pop() ?? '';
+    const slug = filename.replace(/\.[^.]+$/, '');
+    if (!items[slug]) {
+      items[slug] = { slug, image: null, thumbnail: null, en: null, es: null };
+    }
+    items[slug].thumbnail = /** @type {string} */ (url);
   }
 
   for (const [path, raw] of Object.entries(portfolioMd)) {
@@ -60,7 +81,7 @@ export function getPortfolioItems() {
     const match = filename.match(/^(.+)\.(en|es)\.md$/);
     if (match) {
       const [, slug, language] = match;
-      if (!items[slug]) items[slug] = { slug, image: null, en: null, es: null };
+      if (!items[slug]) items[slug] = { slug, image: null, thumbnail: null, en: null, es: null };
       const { data, body } = parseMd(/** @type {string} */ (raw));
       items[slug][language] = {
         title: data.title ?? slug,
@@ -73,6 +94,10 @@ export function getPortfolioItems() {
 
   return Object.values(items)
     .filter((item) => item.image)
+    .map((item) => ({
+      ...item,
+      thumbnail: item.thumbnail ?? item.image
+    }))
     .sort((a, b) => a.slug.localeCompare(b.slug));
 }
 

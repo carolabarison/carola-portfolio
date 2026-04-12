@@ -11,3 +11,5 @@ vite.config.ts.timestamp-*
 
 raw/*
 !raw/.gitkeep
+
+src/content/portfolio/.thumbs/

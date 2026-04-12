@@ -102,7 +102,7 @@
             aria-label={info?.title ?? item.slug}
           >
             <img
-              src={item.image}
+              src={item.thumbnail ?? item.image}
               alt={info?.title ?? item.slug}
               class="w-full h-auto object-cover box-border transition-transform duration-700 group-hover:scale-[1.02]"
               loading={index < 4 ? 'eager' : 'lazy'}

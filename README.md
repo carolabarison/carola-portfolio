@@ -103,6 +103,20 @@ When adding new images (`.jpg`, `.jpeg`, `.png`, `.pdf`, etc.) to `src/content/`
 
 Portfolio images are resized to a max width of **1200 px**, about images to **800 px**. For PDFs, the first page is rendered before conversion. Originals are deleted after successful conversion. Requires `sharp-cli` (`npx` will auto-install it). For PDF inputs, install `poppler-utils` so `pdftoppm` is available.
 
+## Thumbnail strategy (container-generated)
+
+- Keep only full-size images in `src/content/portfolio/` under version control.
+- Thumbnails are generated automatically inside Docker builds into `src/content/portfolio/.thumbs/`.
+- The `.thumbs` folder is gitignored, so generated files are not committed.
+- The portfolio grid uses thumbnails; the modal uses the full-size image.
+
+Commands:
+
+```bash
+npm run generate:thumbs     # optional local thumbnail generation
+npm run build:container     # generate thumbs then build
+```
+
 ---
 
 ## Deploying to GitHub Pages
