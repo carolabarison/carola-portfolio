@@ -9,6 +9,7 @@ services:
     volumes:
       - .:/app
       - /app/node_modules        # keep container node_modules isolated
+      - portfolio_thumbs:/app/src/content/portfolio/.thumbs
     environment:
       - NODE_ENV=development
 
@@ -21,3 +22,6 @@ services:
       - "8080:80"
     profiles:
       - preview
+
+volumes:
+  portfolio_thumbs:
