@@ -1,4 +1,5 @@
 <script>
+  import { onMount } from 'svelte';
   import { env } from '$env/dynamic/public';
   import { lang } from '$lib/lang.js';
 
@@ -12,6 +13,17 @@
   lang.subscribe((v) => (currentLang = v));
 
   let items = $derived(data.items);
+
+  const INITIAL_ITEMS = 8;
+  const ITEMS_BATCH = 6;
+
+  let visibleCount = $state(INITIAL_ITEMS);
+  let sentinel = $state(/** @type {HTMLDivElement | null} */ (null));
+  /** @type {IntersectionObserver | null} */
+  let observer = null;
+
+  let visibleItems = $derived(items.slice(0, visibleCount));
+  let hasMoreItems = $derived(visibleCount < items.length);
 
   /** @type {(typeof items)[0] | null} */
   let selected = $state(null);
@@ -33,9 +45,40 @@
     return match ? match[1] : item.slug;
   }
 
+  function loadMoreItems() {
+    if (!hasMoreItems) return;
+    visibleCount = Math.min(visibleCount + ITEMS_BATCH, items.length);
+  }
+
+  onMount(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadMoreItems();
+        }
+      },
+      { rootMargin: '300px 0px' }
+    );
+
+    if (sentinel) observer.observe(sentinel);
+
+    return () => {
+      observer?.disconnect();
+      observer = null;
+    };
+  });
+
+  $effect(() => {
+    if (!observer || !sentinel) return;
+    observer.disconnect();
+    observer.observe(sentinel);
+  });
+
   const ui = {
-    en: { heading: 'Portfolio', noContent: 'No images yet.' },
-    es: { heading: 'Portafolio', noContent: 'Sin imágenes aún.' }
+    en: { heading: 'Portfolio', noContent: 'No images yet.', loadMore: 'Load more' },
+    es: { heading: 'Portafolio', noContent: 'Sin imágenes aún.', loadMore: 'Cargar más' }
   };
 </script>
 
@@ -50,7 +93,7 @@
     <p class="text-muted">{ui[currentLang].noContent}</p>
   {:else}
     <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 md:gap-8 items-start">
-      {#each items as item (item.slug)}
+      {#each visibleItems as item, index (item.slug)}
         {@const info = item[currentLang] ?? item.en ?? item.es}
         <div>
           <button
@@ -62,7 +105,9 @@
               src={item.image}
               alt={info?.title ?? item.slug}
               class="w-full h-auto object-cover box-border transition-transform duration-700 group-hover:scale-[1.02]"
-              loading="lazy"
+              loading={index < 4 ? 'eager' : 'lazy'}
+              fetchpriority={index < 2 ? 'high' : 'low'}
+              decoding="async"
             />
             {#if showPortfolioImageNumbers}
               <div class="absolute top-2 left-2 md:top-3 md:left-3 pointer-events-none">
@@ -81,6 +126,18 @@
         </div>
       {/each}
     </div>
+
+    {#if hasMoreItems}
+      <div class="mt-8 flex flex-col items-center gap-4">
+        <div bind:this={sentinel} class="h-8 w-full" aria-hidden="true"></div>
+        <button
+          class="px-5 py-2 border border-ink/20 hover:border-ink/60 text-sm tracking-wide transition-colors"
+          onclick={loadMoreItems}
+        >
+          {ui[currentLang].loadMore}
+        </button>
+      </div>
+    {/if}
   {/if}
 </section>
 
