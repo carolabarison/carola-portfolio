@@ -49,7 +49,7 @@
   {#if items.length === 0}
     <p class="text-muted">{ui[currentLang].noContent}</p>
   {:else}
-    <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 items-start">
+    <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 md:gap-8 items-start">
       {#each items as item (item.slug)}
         {@const info = item[currentLang] ?? item.en ?? item.es}
         <div>
@@ -61,7 +61,7 @@
             <img
               src={item.image}
               alt={info?.title ?? item.slug}
-              class="w-full h-auto object-cover box-border p-[10%] transition-transform duration-700 group-hover:scale-[1.02]"
+              class="w-full h-auto object-cover box-border transition-transform duration-700 group-hover:scale-[1.02]"
               loading="lazy"
             />
             {#if showPortfolioImageNumbers}
