@@ -1,5 +1,4 @@
 <script>
-  import { browser } from '$app/environment';
   import { env } from '$env/dynamic/public';
   import { lang } from '$lib/lang.js';
 
@@ -13,16 +12,6 @@
   lang.subscribe((v) => (currentLang = v));
 
   let items = $derived(data.items);
-
-  let innerWidth = $state(browser ? window.innerWidth : 1024);
-  let columnCount = $derived(innerWidth >= 768 ? 4 : innerWidth >= 640 ? 3 : 2);
-  let itemsByColumn = $derived.by(() => {
-    const columns = Array.from({ length: columnCount }, () => []);
-    items.forEach((item, index) => {
-      columns[index % columnCount].push(item);
-    });
-    return columns;
-  });
 
   /** @type {(typeof items)[0] | null} */
   let selected = $state(null);
@@ -50,7 +39,7 @@
   };
 </script>
 
-<svelte:window bind:innerWidth onkeydown={handleKey} />
+<svelte:window onkeydown={handleKey} />
 
 <section class="px-6 md:px-12 py-12">
   <h1 class="font-display text-5xl md:text-7xl font-light italic mb-12 text-ink">
@@ -60,37 +49,35 @@
   {#if items.length === 0}
     <p class="text-muted">{ui[currentLang].noContent}</p>
   {:else}
-    <div class="max-w-5xl mx-auto flex gap-3 items-start">
-      {#each itemsByColumn as column, columnIndex (columnIndex)}
-        <div class="flex-1 space-y-3">
-          {#each column as item (item.slug)}
-            {@const info = item[currentLang] ?? item.en ?? item.es}
-            <button
-              class="group relative w-full overflow-hidden block cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              onclick={() => open(item)}
-              aria-label={info?.title ?? item.slug}
-            >
-              <img
-                src={item.image}
-                alt={info?.title ?? item.slug}
-                class="w-full h-auto object-cover box-border p-[10%] transition-transform duration-700 group-hover:scale-[1.02]"
-                loading="lazy"
-              />
-              {#if showPortfolioImageNumbers}
-                <div class="absolute top-2 left-2 md:top-3 md:left-3 pointer-events-none">
-                  <span
-                    class="font-display text-4xl md:text-6xl leading-none italic text-canvas bg-ink/60 px-2 md:px-3 py-1"
-                  >
-                    {getDisplayNumber(item)}
-                  </span>
-                </div>
-              {/if}
-              <!-- Subtle hover shimmer — no text visible until click -->
-              <div
-                class="absolute inset-0 bg-ink/0 group-hover:bg-ink/10 transition-colors duration-400 pointer-events-none"
-              ></div>
-            </button>
-          {/each}
+    <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 items-start">
+      {#each items as item (item.slug)}
+        {@const info = item[currentLang] ?? item.en ?? item.es}
+        <div>
+          <button
+            class="group relative w-full overflow-hidden block cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            onclick={() => open(item)}
+            aria-label={info?.title ?? item.slug}
+          >
+            <img
+              src={item.image}
+              alt={info?.title ?? item.slug}
+              class="w-full h-auto object-cover box-border p-[10%] transition-transform duration-700 group-hover:scale-[1.02]"
+              loading="lazy"
+            />
+            {#if showPortfolioImageNumbers}
+              <div class="absolute top-2 left-2 md:top-3 md:left-3 pointer-events-none">
+                <span
+                  class="font-display text-4xl md:text-6xl leading-none italic text-canvas bg-ink/60 px-2 md:px-3 py-1"
+                >
+                  {getDisplayNumber(item)}
+                </span>
+              </div>
+            {/if}
+            <!-- Subtle hover shimmer — no text visible until click -->
+            <div
+              class="absolute inset-0 bg-ink/0 group-hover:bg-ink/10 transition-colors duration-400 pointer-events-none"
+            ></div>
+          </button>
         </div>
       {/each}
     </div>
